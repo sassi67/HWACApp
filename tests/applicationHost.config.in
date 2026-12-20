@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Template. CMake fills in the paths and writes applicationHost.config next to the test executable. -->
+<configuration>
+  <configSections>
+    <sectionGroup name="system.applicationHost">
+      <section name="applicationPools" allowDefinition="AppHostOnly" overrideModeDefault="Deny" />
+      <section name="sites"            allowDefinition="AppHostOnly" overrideModeDefault="Deny" />
+    </sectionGroup>
+    <sectionGroup name="system.webServer">
+      <section name="globalModules"   allowDefinition="AppHostOnly" overrideModeDefault="Deny" />
+      <section name="modules"         allowDefinition="MachineToApplication" overrideModeDefault="Deny" />
+      <section name="handlers"        overrideModeDefault="Deny" />
+      <section name="staticContent"   overrideModeDefault="Allow" />
+      <section name="defaultDocument" overrideModeDefault="Allow" />
+      <section name="httpErrors"      overrideModeDefault="Allow" />
+      <section name="serverRuntime"   allowDefinition="AppHostOnly" overrideModeDefault="Deny" />
+      <sectionGroup name="security">
+        <section name="access" overrideModeDefault="Deny" />
+        <sectionGroup name="authentication">
+          <section name="anonymousAuthentication" overrideModeDefault="Deny" />
+        </sectionGroup>
+      </sectionGroup>
+    </sectionGroup>
+  </configSections>
+
+  <system.applicationHost>
+    <applicationPools>
+      <add name="HwcTestPool" />
+    </applicationPools>
+    <sites>
+      <site name="HwcTestSite" id="1">
+        <application path="/" applicationPool="HwcTestPool">
+          <virtualDirectory path="/" physicalPath="@HWC_WWWROOT@" />
+        </application>
+        <bindings>
+          <binding protocol="http" bindingInformation="*:8085:localhost" />
+        </bindings>
+      </site>
+    </sites>
+  </system.applicationHost>
+
+  <system.webServer>
+    <globalModules>
+      <add name="AnonymousAuthenticationModule" image="%windir%\System32\inetsrv\authanon.dll" />
+      <add name="DefaultDocumentModule"         image="%windir%\System32\inetsrv\defdoc.dll" />
+      <add name="StaticFileModule"              image="%windir%\System32\inetsrv\static.dll" />
+      <add name="CustomErrorModule"             image="%windir%\System32\inetsrv\custerr.dll" />
+      <add name="MyHeaderModule"                image="@HWC_MODULE_DLL@" />
+    </globalModules>
+    <modules>
+      <add name="AnonymousAuthenticationModule" />
+      <add name="DefaultDocumentModule" />
+      <add name="StaticFileModule" />
+      <add name="CustomErrorModule" />
+      <add name="MyHeaderModule" />
+    </modules>
+    <handlers accessPolicy="Read, Script">
+      <add name="StaticFile" path="*" verb="*" modules="DefaultDocumentModule,StaticFileModule"
+           resourceType="Either" requireAccess="Read" />
+    </handlers>
+    <!-- Detailed IIS error pages: a failing test prints the sub-status and the reason. -->
+    <httpErrors errorMode="Detailed" />
+    <staticContent>
+      <mimeMap fileExtension=".html" mimeType="text/html" />
+    </staticContent>
+    <defaultDocument enabled="true">
+      <files><add value="index.html" /></files>
+    </defaultDocument>
+    <security>
+      <authentication>
+        <anonymousAuthentication enabled="true" userName="" />
+      </authentication>
+    </security>
+  </system.webServer>
+</configuration>
